@@ -1,6 +1,6 @@
-1. [[What is Zen?|Home]]
-2. [[Why use Zen?|Home]]
-3. [[How does Zen work?|Home]]
+1. [[What is Zen?|Home#what-is-zen]]
+2. [[Why use Zen?|Home#why-use-zen]]
+3. [[How does Zen work?|Home#how-does-zen-work]]
 
 ## What is Zen?
 
