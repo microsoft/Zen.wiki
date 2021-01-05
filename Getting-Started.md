@@ -1,4 +1,14 @@
-# Getting Started
+## Contents
+
+1. [[Library Overview|Getting-Started#library-overview]]
+2. [[Executing A Function|Getting-Started#executing-a-function]]
+3. [[Searching For Inputs|Getting-Started#searching-for-inputs]]
+4. [[Computing With Sets|Getting-Started#computing-with-sets]]
+5. [[Generating Test Inputs|Getting-Started#generating-test-inputs]]
+6. [[Supported Data Types|Getting-Started#supported-data-types]]
+7. [[Solver Backends|Getting-Started#solver-backends]]
+
+## Library Overview
 To import the library, add the following lines to your source file:
 
 ```csharp
@@ -23,7 +33,7 @@ ZenFunction<int, int, int> function = Function<int, int, int>(MultiplyAndAdd);
 
 Given a `ZenFunction` we can leverage the library to perform multiple tasks.
 
-### Executing a function
+## Executing a function
 
 Zen can execute the function we have built on a given collection of inputs. The simplest way to do so is to call the `Evaluate` method on the `ZenFunction`:
 
@@ -68,7 +78,7 @@ compilation time: 4ms
 compiled function time: 2ms
 ```
 
-### Searching for inputs
+## Searching for inputs
 
 A powerful feature Zen supports is the ability to find function inputs that lead to some (un)desirable outcome. For example, we can find an `(x, y)` input pair such that `x` is less than zero and the output of the function is `11`:
 
@@ -113,7 +123,7 @@ var input = f.Find((inlist, outlist) => inlist.Length() != outlist.Length());
 
 Input search uses [bounded model checking](https://en.wikipedia.org/wiki/Model_checking#:~:text=Bounded%20model%20checking%20algorithms%20unroll,as%20an%20instance%20of%20SAT.) to perform verification. For data structures like lists, it finds examples up to a given input size *k*, which is an optional parameter to the function.
 
-### Computing with sets
+## Computing with sets
 
 While the `Find` function provides a way to find a single input to a function, Zen also provides an additional API for reasoning about sets of inputs and outputs to functions. 
 
@@ -149,7 +159,7 @@ Option<uint> example = inputSet.Element(); // example.Value = 0
 
 Internally, transformers leverage [binary decision diagrams](https://github.com/microsoft/DecisionDiagrams) to represent, possibly very large, sets of objects efficiently.
 
-### Generating test inputs
+## Generating test inputs
 
 As a final use case, Zen can automatically generate interesting use cases for a given model by finding inputs that will lead to different execution paths. For instance, consider again the insertion sort implementation. We can ask Zen to generate test inputs for the function that can then be used, for instance to test other sorting algorithms:
 
@@ -179,7 +189,7 @@ In this case, we get the following output, which includes all permutations of re
 
 The test generation approach uses [symbolic execution](https://en.wikipedia.org/wiki/Symbolic_execution) to enumerate program paths and solve constraints on inputs that lead down each path.
 
-# Supported data types
+## Supported data types
 
 Zen currently supports a subset of the C# language, described in more detail below.
 
@@ -232,7 +242,7 @@ By default all values are assumed to be non-null by Zen. For nullable values, it
 
 Zen supports custom `class` and `struct` types with some limitations. It will attempt to model all public fields and properties. For these types to work, the class/struct must also have a default constructor.
 
-# Solver backends
+## Solver backends
 
 Zen currently supports two solvers, one based on the [Z3](https://github.com/Z3Prover/z3) SMT solver and another based on [binary decision diagrams](https://github.com/microsoft/DecisionDiagrams) (BDDs). 
 
@@ -240,76 +250,6 @@ The `Find` API provides an option to select one of the two backends and will def
 
 The BDD backend has the limitation that it can only reason about bounded size objects. This means that it can not reason about values with type `BigInteger` or `string` and will throw an exception. Similarly, these types along with `IList<T>` and `IDictionary<T>` can not be used with transformers.
 
-# Example: Network access control lists
+## Example: Network access control lists
 
 As a more complete example, the following shows how to use Zen to encode and then verify a simplified network access control list that allows or blocks packets. ACLs generally consist of an ordered collection of match-action rules that apply in sequence with the first applicable rule determining the fate of the packet. We can model an ACL with Zen:
-
-```csharp
-// define a class to model Packets using public properties
-public class Packet
-{
-    // packet destination ip
-    public uint DstIp { get; set; } 
-    // packet source ip
-    public uint SrcIp { get; set; }
-}
-
-// define helper extension methods for manipulating packets.
-public static class PacketExtensions
-{
-    public static Zen<uint> GetDstIp(this Zen<Packet> packet)
-    {
-        return packet.GetField<Packet, uint>("DstIp");
-    }
-
-    public static Zen<uint> GetSrcIp(this Zen<Packet> packet)
-    {
-        return packet.GetField<Packet, uint>("SrcIp");
-    }
-}
-
-// class representing an ACL with a list of prioritized rules.
-public class Acl
-{
-    public string Name { get; set; }
-    public AclLine[] Lines { get; set; }
-
-    public Zen<bool> Allowed(Zen<Packet> packet)
-    {
-        return Allowed(packet, 0);
-    }
-
-    // compute whether a packet is allowed by the ACL recursively
-    private Zen<bool> Allowed(Zen<Packet> packet, int lineNumber)
-    {
-        if (lineNumber >= this.Lines.Length) 
-        {
-            return false; // Zen implicitly converts false to Zen<bool>
-        }
-
-        var line = this.Lines[lineNumber];
-
-        // if the current line matches, then return the action, otherwise continue to the next line
-        return If(line.Matches(packet), line.Action, this.Allowed(packet, lineNumber + 1));
-    }
-}
-
-// An ACL line that matches a packet.
-public class AclLine
-{
-    public bool Action { get; set; }
-    public uint DstIpLow { get; set; }
-    public uint DstIpHigh { get; set; }
-    public uint SrcIpLow { get; set; }
-    public uint SrcIpHigh { get; set; }
-
-    // a packet matches a line if it falls within the specified ranges.
-    public Zen<bool> Matches(Zen<Packet> packet)
-    {
-        return And(packet.GetDstIp() >= this.DstIpLow,
-                   packet.GetDstIp() <= this.DstIpHigh,
-                   packet.GetSrcIp() >= this.SrcIpLow,
-                   packet.GetSrcIp() <= this.SrcIpHigh);
-    }
-}
-```
