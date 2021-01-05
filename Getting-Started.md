@@ -249,7 +249,3 @@ Zen currently supports two solvers, one based on the [Z3](https://github.com/Z3P
 The `Find` API provides an option to select one of the two backends and will default to Z3 if left unspecified. The `StateSetTransformer` uses the BDD backend. 
 
 The BDD backend has the limitation that it can only reason about bounded size objects. This means that it can not reason about values with type `BigInteger` or `string` and will throw an exception. Similarly, these types along with `IList<T>` and `IDictionary<T>` can not be used with transformers.
-
-## Example: Network access control lists
-
-As a more complete example, the following shows how to use Zen to encode and then verify a simplified network access control list that allows or blocks packets. ACLs generally consist of an ordered collection of match-action rules that apply in sequence with the first applicable rule determining the fate of the packet. We can model an ACL with Zen:
