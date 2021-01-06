@@ -170,112 +170,112 @@ The function takes two lists `x` and `y` and appends `y` to the end of `x`. To d
 
 This recursive style of processing lists can be used to create new list-processing functions. However, the library also already has many such helper functions already implemented (listed below) using the `Case` mechanism.
 
-**Get the empty list**
+**`EmptyList<T>`**: Get the empty list
 ```csharp
 Zen<IList<T>> EmptyList<T>()
 ```
 
-**Add an element to the back of a list.**
+**`AddBack<T>`**: Add an element to the end of a list.
 ```csharp
 Zen<IList<T>> AddBack<T>(this Zen<IList<T>> listExpr, Zen<T> valueExpr)
 ```
 
-**Add an element to the front of a list.**
+**`AddFront<T>`**: Add an element to the front of a list.
 ```csharp
 Zen<IList<T>> AddFront<T>(this Zen<IList<T>> listExpr, Zen<T> valueExpr)
 ```
 
-**Count the number of copies of a value in a list.**
-```csharp
-Zen<ushort> Duplicates<T>(this Zen<IList<T>> listExpr, Zen<T> valueExpr)
-```
-
-**Remove the first occurrence of a value from a list.**
+**`RemoveFirst<T>`**: Remove the first occurrence of a value from a list.
 ```csharp
 Zen<IList<T>> RemoveFirst<T>(this Zen<IList<T>> listExpr, Zen<T> valueExpr)
 ```
 
-**Remove the first occurrence of a value from a list.**
+**`RemoveAll<T>`**: Remove all the occurrences of a value from a list.
 ```csharp
 Zen<IList<T>> RemoveAll<T>(this Zen<IList<T>> listExpr, Zen<T> valueExpr)
 ```
 
-**Map a function over a list.**
+**`Duplicates<T>`**: Count the number of copies of a value in a list.
+```csharp
+Zen<ushort> Duplicates<T>(this Zen<IList<T>> listExpr, Zen<T> valueExpr)
+```
+
+**`Select<T1, T2>`:** Map a callback function over a list.
 ```csharp
 Zen<IList<T2>> Select<T1, T2>(this Zen<IList<T1>> listExpr, Func<Zen<T1>, Zen<T2>> function)
 ```
 
-**Filter elements from a list.**
+**`Where<T>`**: Filter elements from a list with a function.
 ```csharp
 Zen<IList<T>> Where<T>(this Zen<IList<T>> listExpr, Func<Zen<T>, Zen<bool>> predicate)
 ```
 
-**Find an element in the list that satisfies a predicate.**
+**`Find<T>`**: Find an element in the list that satisfies a predicate, or return null if there is no such value.
 ```csharp
 Zen<Option<T>> Find<T>(this Zen<IList<T>> listExpr, Func<Zen<T>, Zen<bool>> predicate)
 ```
 
-**Get the length of the list.**
+**`Length<T>`**: Get the length of the list.
 ```csharp
 Zen<ushort> Length<T>(this Zen<IList<T>> listExpr)
 ```
 
-**Check if a list contains an element.**
+**`Contains<T>`**: Check if a list contains an element.
 ```csharp
 Zen<bool> Contains<T>(this Zen<IList<T>> listExpr, Zen<T> element)
 ```
 
-**Append a second list to the end of a first list.**
+**`Append<T>`**: Append a second list to the end of a first list.
 ```csharp
 Zen<IList<T>> Append<T>(this Zen<IList<T>> expr1, Zen<IList<T>> expr2)
 ```
 
-**Check if a list is empty.**
+**`IsEmpty<T>`**: Check if a list is empty.
 ```csharp
 Zen<bool> IsEmpty<T>(this Zen<IList<T>> expr)
 ```
 
-**Create a list with a single value.**
+**`Singleton<T>`**: Create a list with a single value.
 ```csharp
 Zen<IList<T>> Singleton<T>(this Zen<T> element)
 ```
 
-**Create a list with any number of elements.**
+**`List<T>`**: Create a list with any number of elements.
 ```csharp
 Zen<IList<T>> List<T>(params Zen<T>[] elements)
 ```
 
-**Reverse a list.**
+**`Reverse`**: Return a reversed list.
 ```csharp
 Zen<IList<T>> Reverse<T>(this Zen<IList<T>> expr)
 ```
 
-**Reduce a function over a list, accummulating some value.**
+**`Fold<T1, T2>`**: Reduce a function over a list, accumulating some value.
 ```csharp
 Zen<T2> Fold<T1, T2>(this Zen<IList<T1>> expr, Zen<T2> acc, Func<Zen<T1>, Zen<T2>, Zen<T2>> function)
 ```
 
-**Check if any value in the list satisfies a predicate.**
+**`Any<T>`**: Check if any value in the list satisfies a predicate.
 ```csharp
 Zen<bool> Any<T>(this Zen<IList<T>> expr, Func<Zen<T>, Zen<bool>> predicate)
 ```
 
-**Check if all values in the list satisfies a predicate.**
+**`All<T>`**: Check if all values in the list satisfies a predicate.
 ```csharp
 Zen<bool> All<T>(this Zen<IList<T>> expr, Func<Zen<T>, Zen<bool>> predicate)
 ```
 
-**Take some number of elements from a list.**
+**`Take<T>`**: Take some number of elements from a list.
 ```csharp
 Zen<IList<T>> Take<T>(this Zen<IList<T>> expr, Zen<ushort> numElements)
 ```
 
-**Take elements from a list while a predicate is true.**
+**`TakeWhile<T>`**: Take elements from a list while a predicate is true.
 ```csharp
 Zen<IList<T>> TakeWhile<T>(this Zen<IList<T>> expr, Func<Zen<T>, Zen<bool>> predicate)
 ```
 
-**Drop some number of elements from a list.**
+**`Drop<T>`**: Drop some number of elements from a list.
 ```csharp
 Zen<IList<T>> Drop<T>(this Zen<IList<T>> expr, Zen<ushort> numElements)
 ```
@@ -285,32 +285,32 @@ Zen<IList<T>> Drop<T>(this Zen<IList<T>> expr, Zen<ushort> numElements)
 Zen<IList<T>> DropWhile<T>(this Zen<IList<T>> expr, Func<Zen<T>, Zen<bool>> predicate)
 ```
 
-**Split a list at a given index.**
+**`SplitAt<T>`**: Split a list at a given index.
 ```csharp
 Zen<Tuple<IList<T>, IList<T>>> SplitAt<T>(this Zen<IList<T>> expr, Zen<ushort> index)
 ```
 
-**Get the element at a given list index.**
+**`At<T>`**: Get the element at a given list index.
 ```csharp
 Zen<Option<T>> At<T>(this Zen<IList<T>> listExpr, Zen<ushort> index)
 ```
 
-**Get index of the first occurrence of a value in a list.**
+**`IndexOf<T>`**: Get index of the first occurrence of a value in a list.
 ```csharp
 Zen<Option<ushort>> IndexOf<T>(this Zen<IList<T>> listExpr, Zen<T> value)
 ```
 
-**Check if a list is sorted.**
+**`IsSorted<T>`**: Check if a list is sorted. Only works for integral types.
 ```csharp
 Zen<bool> IsSorted<T>(this Zen<IList<T>> expr)
 ```
 
-**Sort a list.**
+**`Sort<T>`**: Sort a list. Only works for integral types.
 ```csharp
 Zen<IList<T>> Sort<T>(this Zen<IList<T>> expr)
 ```
 
-**Insert an element into a sorted list in sorted order.**
+**`Insert<T>`**: Insert an element into a sorted list in sorted order. Only works for integral types.
 ```csharp
 Zen<IList<T>> Insert<T>(Zen<T> element, Zen<IList<T>> expr)
 ```
