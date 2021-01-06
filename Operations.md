@@ -34,7 +34,7 @@ The primary difference is that ``ZenFunction`` requires a callback function to t
 
 ## Logical Operations
 
-Zen supports basic 
+Zen supports several basic logical operators:
 
 **``And``**: Logical conjunction of two boolean expressions
 ```csharp
