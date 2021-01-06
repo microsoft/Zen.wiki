@@ -31,26 +31,51 @@ The main difference is that ``ZenFunction`` requires a callback function to the 
 
 ## Boolean Operations
 
-**Logical Conjunction**
+**``And``**: Logical conjunction of two boolean expressions
 ```csharp
 Zen<bool> And(Zen<bool> x, Zen<bool> y)
 ```
 
-**Logical Disjunction**
+**``Or``**: Logical disjunction of two boolean expressions
 ```csharp
 Zen<bool> Or(Zen<bool> x, Zen<bool> y)
 ```
 
-**Logical Negation**
+**``Not``**: Logical negation of a boolean expression
 ```csharp
 Zen<bool> Not(Zen<bool> x)
 ```
 
 ## Integer Operations
 
-Zen works with the integral types `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, and `BigInteger`. It also supports arbitrary bit-sized integers `Int1`, `UInt1`, `Int2`, `UInt2`, ... (see [Getting Started](getting-started)).
+Zen works with the integral types `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, and `System.Numerics.BigInteger`. 
 
-Zen overloads the integer operators: `+`, `-`, `*`, `\`, `~`, `|`, `&`, `<`, `<=`, `>`, `>=`, `==` for each of these types. However using `|` or `&` will not work with the `BigInteger` type since it has no fixed binary representation.
+Out of the box, Zen also provides the types `Int1`, `UInt1`, `Int2`, `UInt2`, `Int3`, `UInt3` ..., `Int64`, `UInt64` as well as the types `Int128`, `UInt128`, `Int256`, `UInt256`.
+
+You can also create a custom fixed-width integer of a given length. For example, to create a 65-bit integer, just add the following code:
+
+```csharp
+    public class Int65 : IntN<Int65, Signed> 
+    { 
+        public override int Size { get { return 65; } } 
+        public Int65(byte[] bytes) : base(bytes) { } 
+        public Int65(long value) : base(value) { } 
+    }
+```
+The library should take care of the rest. Or equivalently, for unsigned integer semantics.
+
+```csharp
+    public class UInt65 : IntN<UInt65, Unsigned> 
+    { 
+        public override int Size { get { return 65; } } 
+        public UInt65(byte[] bytes) : base(bytes) { } 
+        public UInt65(long value) : base(value) { } 
+    }
+```
+
+Zen overloads the integer operators: `+`, `-`, `*`, `\`, `~`, `|`, `&`, `<`, `<=`, `>`, `>=`, `==` for each of these types with the single exception that the `|` and `&` operators will not work with the `BigInteger` type.
+
+As a result of overloading these operators, you can write normal-looking arithmetic expressions over Zen values such as the following:
 
 ```csharp
 var zf = new ZenFunction<int, int, bool>((x, y) => x + y > 10);
@@ -69,56 +94,42 @@ var zf = new ZenFunction<IList<int>, IList<int>, bool>((l1, l2) => l1 == l2);
 
 By default, all values in Zen are assumed to be non-nullable and the solver will not consider null to be a valid value. If you want to represent a potentially nullable value, you can use the `Option<T>` type. An option is simply a struct with two fields: a flag saying if the option has a value, and the underlying value. The operations defined on options are shown below:
 
-**``Null``**: Create a null value for a given option type
+**`Null<T>`**: Create a null value for a given option type of value `T`
 ```csharp
 Zen<Option<T>> Null<T>()
 ```
 
-**Creating a non-null value**
-The `Some<T>` function creates a non-null value for an option type.
-
+**`Some<T>`**: Create a non-null option value
 ```csharp
 Zen<Option<T>> Some<T>(Zen<T> expr)
 ```
 
-**Create an option from a flag and value**
-The `TupleToOption<T>` function creates an option from a flag and value. The flag is true if the option should be non-null.
-
+**`TupleToOption<T>`**: Create an option from a flag and value. The flag is true if the option should be non-null.
 ```csharp
 Zen<Option<T>> TupleToOption<T>(Zen<bool> flag, Zen<T> value)
 ```
 
-**Check if an option has a value**
-The `HasValue<T>` function checks if an option has a value.
-
+**`HasValue<T>`**: Check if an option has a value
 ```csharp
 Zen<bool> HasValue<T>(this Zen<Option<T>> expr)
 ```
 
-**Get the value out of an option.**
-The `Value<T>` function gets the value out of an option. This value may be arbitrary if the option is null.
-
+**`Value<T>`**: Get the value out of an option. The value may be arbitrary if the option is null.
 ```csharp
 Zen<T> Value<T>(this Zen<Option<T>> expr)
 ```
 
-**Get the value out of an option or return a default if none.**
-The `ValueOrDefault<T>` function gets the value out of an option. If the option is null, then it returns the default that is passed to the function.
-
+**`ValueOrDefault<T>`**: Get the value out of an option or return a default if none.
 ```csharp
 Zen<T> ValueOrDefault<T>(this Zen<Option<T>> expr, Zen<T> deflt)
 ```
 
-**Map a function over the value inside of an option.**
-The `Select<T1, T2>` function takes a callback function that maps the value in an option to a new value of a potentially different type. If the option is null, then the result is null. Otherwise, a new option is created with the new value.
-
+**`Select<T1, T2>`**: Map a function over the value inside of an option.
 ```csharp
 Zen<Option<T2>> Select<T1, T2>(this Zen<Option<T1>> expr, Func<Zen<T1>, Zen<T2>> function)
 ```
 
-**Filter the value in an option**
-The `Where<T>` function takes an option and a callback function that filters the value in an option. If the option is null, then the result is null. Otherwise, if the value is filtered then the result will be null. If the value is not filtered, then the original option is returned.
-
+**`Where<T>`**: Filter the value in an option, possibly returning null.
 ```csharp
 Zen<Option<T>> Where<T>(this Zen<Option<T>> expr, Func<Zen<T>, Zen<bool>> function)
 ```
