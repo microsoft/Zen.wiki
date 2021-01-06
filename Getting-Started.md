@@ -1,3 +1,6 @@
+## Installation
+Just add the project to your visual studio solution. A nuget package is available [here](https://www.nuget.org/packages/ZenLib).
+
 ## Library Overview
 To import the library, add the following lines to your source file:
 
