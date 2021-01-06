@@ -9,6 +9,7 @@
 7. [[Class And Struct Operations|Operations#class-and-struct-operations]]
 8. [[Tuple And ValueTuple Operations|Operations#tuple-and-valuetuple-operations]]
 9. [[String And FiniteString Operations|Operations#string-and-finitestring-operations]]
+10. [[Implicit Conversions|Operations#implicit-conversions]]
 
 ## Creating A Function
 
@@ -464,4 +465,23 @@ Zen<BigInteger> Length(this Zen<string> str)
 ```csharp
 Zen<BigInteger> IndexOf(this Zen<string> str, Zen<string> sub)
 Zen<BigInteger> IndexOf(this Zen<string> str, Zen<string> sub, Zen<BigInteger> offset)
+```
+
+## Implicit Conversions
+
+Any constant C# value can be converted to a Zen expression either explicitly or implicitly:
+
+```csharp
+Zen<int> y = Constant(10)                   // explicit conversion
+
+Zen<bool> b = true;                         // implicit boolean conversion
+Zen<byte> x = 10;                           // implicit conversions from int to byte to Zen<byte>
+Zen<IList<int>> l = new List<int> { 1, 2 }; // implicit list conversion
+
+Zen<bool> even = IsEven(100);               // argument in implicitly converted to Zen<int>
+
+public Zen<bool> IsEven(Zen<int> i)
+{
+    return i & 1 == 0;                      // constant 1 implicitly converted to Zen<int>
+}
 ```
