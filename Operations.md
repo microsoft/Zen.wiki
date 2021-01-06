@@ -1,15 +1,16 @@
 ## Contents
 
 1. [[Creating A Function|Operations#creating-a-function]]
-2. [[Boolean Operations|Operations#boolean-operations]]
+2. [[Logical Operations|Operations#boolean-operations]]
 3. [[Integer Operations|Operations#integer-operations]]
 4. [[Equality|Operations#equality]]
 5. [[Option Operations|Operations#option-operations]]
 6. [[List Operations|Operations#list-operations]]
+7, [[Class And Struct Operations|Operations#class-and-struct-operations]]
 
 ## Creating A Function
 
-Zen offers two types of basic types for reasoning about functionality: ``ZenFunction`` and ``ZenConstraint``. The type ``ZenConstraint<T>`` is equivalent to ``ZenFunction<T, bool>`` but with several additional helper functions. An example of a ``ZenConstraint`` is shown below:
+Zen offers two types of basic types: ``ZenFunction`` and ``ZenConstraint``. The type ``ZenConstraint<T>`` is essentially equivalent to ``ZenFunction<T, bool>`` but provides a number of additional helper functions. A simple example of a ``ZenConstraint`` is shown below:
 
 ```csharp
 ZenConstraint<int, int> zc = new ZenConstraint<int, int>((x, y) => x + 3 > y);
@@ -18,7 +19,7 @@ var (x, y) = zc.Find().Value;
 Assert.IsTrue(x + 3 > y);
 ```
 
-The same example using a ``ZenFunction`` is shown below:
+To create a `ZenConstraint` one simply provides a callback function that takes `Zen` object arguments and returns a value of type `Zen<bool>`. The same example using a ``ZenFunction`` is shown below:
 
 ```csharp
 ZenFunction<int, int, bool> zf = new ZenFunction<int, int, bool>((x, y) => x + 3 > y);
@@ -27,9 +28,11 @@ var (x, y) = zf.Find((x, y, b) => b).Value;
 Assert.IsTrue(x + 3 > y);
 ```
 
-The main difference is that ``ZenFunction`` requires a callback function to the ``Find`` function since the output type need not be ``bool``.
+The primary difference is that ``ZenFunction`` requires a callback function to the ``Find`` function since the output type need not be ``bool``.
 
-## Boolean Operations
+## Logical Operations
+
+Zen supports basic 
 
 **``And``**: Logical conjunction of two boolean expressions
 ```csharp
@@ -44,6 +47,16 @@ Zen<bool> Or(Zen<bool> x, Zen<bool> y)
 **``Not``**: Logical negation of a boolean expression
 ```csharp
 Zen<bool> Not(Zen<bool> x)
+```
+
+**``Implies``**: Logical implication of two boolean expressions
+```csharp
+Zen<bool> Implies(Zen<bool> x, Zen<bool> y)
+```
+
+**``If<T>``**: An if-then-else ternary expression
+```csharp
+Zen<T> If<T>(Zen<bool> guard, Zen<T> trueExpr, Zen<T> falseExpr)
 ```
 
 ## Integer Operations
@@ -313,4 +326,56 @@ Zen<IList<T>> Sort<T>(this Zen<IList<T>> expr)
 **`Insert<T>`**: Insert an element into a sorted list in sorted order. Only works for integral types.
 ```csharp
 Zen<IList<T>> Insert<T>(Zen<T> element, Zen<IList<T>> expr)
+```
+
+## Class And Struct Operations
+
+Zen supports user-defined class and struct so long as the type is just plain old data. That is, all fields and properties must be public and properties must have both `get` and `set` operations. Finally, the class or struct must have a default constructor. As an example, a valid 2D point class is shown below:
+
+```csharp
+public struct Point2D
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+}
+```
+
+Classes can also contain fields of other types so long as that type is also supported by Zen. For example you can have fields with type `IList<Point2D>`. One restriction is that Zen will not currently work with recursive types, though we may lift this restriction in the future. For instance, the following will not work:
+
+```csharp
+public class TreeNode 
+{
+    public int Data;
+    public TreeNode Left;
+    public TreeNode Right;
+}
+```
+
+There are three simple ways to interact with classes and structs in Zen:
+
+**`GetField<T1, T2>`**: Gets a field of type `T2` from an object of type `T1`.
+```csharp
+Zen<T2> GetField<T1, T2>(this Zen<T1> expr, string fieldName)
+```
+
+**`WithField<T1, T2>`**: Returns a new object of type `T1` that copies all fields except the specified field, which will contain the new value.
+```csharp
+Zen<T1> WithField<T1, T2>(this Zen<T1> expr, string fieldName, Zen<T2> fieldValue)
+```
+
+**`Create<T1>`**: Creates a new object of type `T` from the supplied fields and values. Each value must be a `Zen` expression of the correct type.
+```csharp
+Zen<T> Create<T>(params (string, object)[] fields)
+```
+
+One thing to note is that the types to these functions must typically be supplied since they can not be inferred from the values of strings, which are known only at runtime. As a result, the type checking will occur at runtime for these methods. As a consequence, it is often a good idea to write extension methods to make creating, updating, and getting fields from objects easier. For instance, for the `Point2D` class, we could write the following:
+
+```csharp
+public static class Point2DExtensions
+{
+    public static Zen<int> GetX(this Zen<Point2D> p) => p.GetField<Point2D, int>("x");
+    public static Zen<int> GetY(this Zen<Point2D> p) => p.GetField<Point2D, int>("y");
+    public static Zen<Point2D> SetX(this Zen<Point2D> p, Zen<int> x) => p.WithField("x", x);
+    public static Zen<Point2D> SetY(this Zen<Point2D> p, Zen<int> y) => p.WithField("y", y);
+}
 ```
