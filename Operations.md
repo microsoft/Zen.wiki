@@ -472,7 +472,7 @@ Zen<BigInteger> IndexOf(this Zen<string> str, Zen<string> sub, Zen<BigInteger> o
 Any constant C# value can be converted to a Zen expression either explicitly or implicitly:
 
 ```csharp
-Zen<int> y = Constant(10)                   // explicit conversion
+Zen<int> y = Constant(10);                  // explicit conversion
 
 Zen<bool> b = true;                         // implicit boolean conversion
 Zen<byte> x = 10;                           // implicit conversions from int to byte to Zen<byte>
