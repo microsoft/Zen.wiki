@@ -5,6 +5,7 @@
 3. [[Integer Operations|Operations#integer-operations]]
 4. [[Equality|Operations#equality]]
 5. [[Option Operations|Operations#option-operations]]
+6. [[List Operations|Operations#list-operations]]
 
 ## Creating A Function
 
@@ -31,39 +32,18 @@ The main difference is that ``ZenFunction`` requires a callback function to the 
 ## Boolean Operations
 
 **Logical Conjunction**
-Takes the logical conjunction of two ``Zen<bool>`` expressions.
-
 ```csharp
 Zen<bool> And(Zen<bool> x, Zen<bool> y)
 ```
 
-An example of its use:
-```csharp
-var zf = new ZenFunction<bool, bool, bool>((x, y) => And(x, y));
-```
-
 **Logical Disjunction**
-Takes the logical disjunction of two ``Zen<bool>`` expressions.
-
 ```csharp
 Zen<bool> Or(Zen<bool> x, Zen<bool> y)
 ```
 
-An example of its use:
-```csharp
-var zf = new ZenFunction<bool, bool, bool>((x, y) => Or(x, y));
-```
-
 **Logical Negation**
-Takes the logical negation of a ``Zen<bool>`` expression.
-
 ```csharp
 Zen<bool> Not(Zen<bool> x)
-```
-
-An example of its use:
-```csharp
-var zf = new ZenFunction<bool, bool>(x => Not(x));
 ```
 
 ## Integer Operations
@@ -165,7 +145,20 @@ Zen<IList<int>> list3 = List(Arbitrary<int>(), Arbitrary<int>(), Arbitrary<int>(
 Zen<IList<int>> list = If(length == 0, list0, If(length == 1, list1, ...));
 ```
 
-This models the possibility for a list to be any size less than or equal to the maximum size. Lists have many built-in functions to make it easier to process them:
+This models the possibility for a list to be any size less than or equal to the maximum size. The primary way to write functions over Zen lists is through recursion. This is done using the `Case` function. For example, consider the following code that is used to implement a list append operation:
+
+```csharp
+public static Zen<IList<T>> Append<T>(this Zen<IList<T>> x, Zen<IList<T>> y)
+{
+    return x.Case(
+        empty: y,
+        cons: (hd, tl) => tl.Append(y).AddFront(hd));
+}
+```
+
+The function takes two lists `x` and `y` and appends `y` to the end of `x`. To do this, it calls the `Case` function on `x`. This splits the list into two possibilities in the style of functional programming languages. The first case is when `x` is empty. In this case, we simply return `y`. The second case is when `x` has a first element `hd`, which is proceeded by another list of remaining elements `tl`. In this case, the function recursively appends `y` to `tl` and then adds `hd` to the front of the result and returns this list.
+
+This recursive style of processing lists can be used to create new list-processing functions. However, the library also already has many such helper functions already implemented (listed below) using the `Case` mechanism.
 
 **Get the empty list**
 ```csharp
