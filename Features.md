@@ -1,15 +1,23 @@
 ## Contents
 
-1. [[Function Evaluation|Capabilities#function-evaluation]]
-2. [[Searching For Inputs|Capabilities#searching-for-inputs]]
-3. [[Computing With Sets|Capabilities#computing-with-sets]]
-4. [[Generating Test Inputs|Capabilities#generating-test-inputs]]
+1. [[Function Evaluation|Features#function-evaluation]]
+2. [[Searching For Inputs|Features#searching-for-inputs]]
+3. [[Computing With Sets|Features#computing-with-sets]]
+4. [[Generating Test Inputs|Features#generating-test-inputs]]
 
 ## Function Evaluation
 
 Zen can execute the function we have built on a given collection of inputs. The simplest way to do so is to call the `Evaluate` method on the `ZenFunction`:
 
 ```csharp
+Zen<int> MultiplyAndAdd(Zen<int> x, Zen<int> y)
+{
+    return 3 * x + y;
+}
+
+...
+
+ZenFunction<int, int, int> function = Function<int, int, int>(MultiplyAndAdd);
 var output = function.Evaluate(3, 2); // output = 11
 ```
 
