@@ -473,12 +473,10 @@ Any constant C# value can be converted to a Zen expression either explicitly or 
 
 ```csharp
 Zen<int> y = Constant(10);                  // explicit conversion
-
 Zen<bool> b = true;                         // implicit boolean conversion
 Zen<byte> x = 10;                           // implicit conversions from int to byte to Zen<byte>
 Zen<IList<int>> l = new List<int> { 1, 2 }; // implicit list conversion
-
-Zen<bool> even = IsEven(100);               // argument in implicitly converted to Zen<int>
+Zen<bool> even = IsEven(100);               // argument is implicitly converted to Zen<int>
 
 public Zen<bool> IsEven(Zen<int> i)
 {
