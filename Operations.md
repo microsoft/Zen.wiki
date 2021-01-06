@@ -61,16 +61,15 @@ var zf = new ZenFunction<int, int, bool>((x, y) => x + y > 10);
 Zen overloads the `==` operator for all supported types `Zen<T>`. It uses structural equality by recursively comparing the equality of all fields for objects, all values for lists, and so on.
 
 ```csharp
+// compares two lists for equality
 var zf = new ZenFunction<IList<int>, IList<int>, bool>((l1, l2) => l1 == l2);
 ```
 
 ## Option Operations
 
-By default, all values in Zen are assumed to be non-nullable and the solver will not consider null to be a valid value. If you want to represent a potentially nullable value, you can use the `Option<T>` type.
+By default, all values in Zen are assumed to be non-nullable and the solver will not consider null to be a valid value. If you want to represent a potentially nullable value, you can use the `Option<T>` type. An option is simply a struct with two fields: a flag saying if the option has a value, and the underlying value. The operations defined on options are shown below:
 
-**Creating a null value**
-The `Null<T>` function creates a null value for an option type:
-
+**``Null``**: Create a null value for a given option type
 ```csharp
 Zen<Option<T>> Null<T>()
 ```
