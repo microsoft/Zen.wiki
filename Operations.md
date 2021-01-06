@@ -6,7 +6,9 @@
 4. [[Equality|Operations#equality]]
 5. [[Option Operations|Operations#option-operations]]
 6. [[List Operations|Operations#list-operations]]
-7, [[Class And Struct Operations|Operations#class-and-struct-operations]]
+7. [[Class And Struct Operations|Operations#class-and-struct-operations]]
+8. [[Tuple And ValueTuple Operations|Operations#tuple-and-valuetuple-operations]]
+9. [[String And FiniteString Operations|Operations#string-and-finitestring-operations]]
 
 ## Creating A Function
 
@@ -358,7 +360,7 @@ There are three simple ways to interact with classes and structs in Zen:
 Zen<T2> GetField<T1, T2>(this Zen<T1> expr, string fieldName)
 ```
 
-**`WithField<T1, T2>`**: Returns a new object of type `T1` that copies all fields except the specified field, which will contain the new value.
+**`WithField<T1, T2>`**: Returns a new object of type `T1` that returns a copy of the object with a single field updated.
 ```csharp
 Zen<T1> WithField<T1, T2>(this Zen<T1> expr, string fieldName, Zen<T2> fieldValue)
 ```
@@ -368,7 +370,7 @@ Zen<T1> WithField<T1, T2>(this Zen<T1> expr, string fieldName, Zen<T2> fieldValu
 Zen<T> Create<T>(params (string, object)[] fields)
 ```
 
-One thing to note is that the types to these functions must typically be supplied since they can not be inferred from the values of strings, which are known only at runtime. As a result, the type checking will occur at runtime for these methods. As a consequence, it is often a good idea to write extension methods to make creating, updating, and getting fields from objects easier. For instance, for the `Point2D` class, we could write the following:
+One thing to note is that the types to these functions must be supplied to `GetField` and `Create` since they can not be inferred from the values of strings, which are known only at runtime. As a result, the type checking will occur at runtime for these methods. As a consequence, it is often a good idea to write extension methods to make creating, updating, and getting fields from objects easier. For instance, for the `Point2D` class, we could write the following:
 
 ```csharp
 public static class Point2DExtensions
@@ -378,4 +380,88 @@ public static class Point2DExtensions
     public static Zen<Point2D> SetX(this Zen<Point2D> p, Zen<int> x) => p.WithField("x", x);
     public static Zen<Point2D> SetY(this Zen<Point2D> p, Zen<int> y) => p.WithField("y", y);
 }
+```
+
+## Tuple And ValueTuple Operations
+
+Zen supports the types `Tuple<T1, T2>` as well as `(T1, T2)` but only for tuples of size 2.
+
+**`Tuple<T1, T2>`**: Create a new tuple from its two components
+```csharp
+Zen<Tuple<T1, T2>> Tuple<T1, T2>(Zen<T1> expr1, Zen<T2> expr2)
+```
+
+**`ValueTuple<T1, T2>`**: Create a new value tuple from its two components
+```csharp
+Zen<ValueTuple<T1, T2>> ValueTuple<T1, T2>(Zen<T1> expr1, Zen<T2> expr2)
+```
+
+**`Item1<T1, T2>`**: Gets the first component from a tuple.
+```csharp
+Zen<T1> Item1<T1, T2>(this Zen<Tuple<T1, T2>> expr)
+```
+
+**`Item2<T1, T2>`**: Gets the second component from a tuple.
+```csharp
+Zen<T2> Item2<T1, T2>(this Zen<Tuple<T1, T2>> expr)
+```
+
+**`Item1<T1, T2>`**: Gets the first component from a value tuple.
+```csharp
+Zen<T1> Item1<T1, T2>(this Zen<ValueTuple<T1, T2>> expr)
+```
+
+**`Item2<T1, T2>`**: Gets the second component from a value tuple.
+```csharp
+Zen<T2> Item2<T1, T2>(this Zen<ValueTuple<T1, T2>> expr)
+```
+
+## String And FiniteString Operations
+
+Zen supports the built in string type `string` as well as a library-defined type called `FiniteString`. The main difference between the two is that `string` will be treated as an arbitrary-sized string while `FiniteString` is bounded to a particular length similar to lists. There may be some problems for which solvers can not search exhaustively for `string` but can for `FiniteString`. Both data types support a similar set of operations, so the operations for `string` are shown below:
+
+**`Concat`**: Concatenates two strings together. Note that strings also overload the `+` operator for concatenation.
+```csharp
+Zen<string> Concat(Zen<string> expr1, Zen<string> expr2)
+```
+
+**`EndsWith`**: Checks if a string ends with a substring.
+```csharp
+Zen<bool> EndsWith(this Zen<string> str, Zen<string> substr)
+```
+
+**`StartsWith`**: Checks if a string starts with a substring.
+```csharp
+Zen<bool> StartsWith(this Zen<string> str, Zen<string> substr)
+```
+
+**`Contains`**: Checks if a string contains a substring.
+```csharp
+Zen<bool> Contains(this Zen<string> str, Zen<string> substr)
+```
+
+**`ReplaceFirst`**: Replaces the first instance of a substring with a replacement string.
+```csharp
+Zen<string> ReplaceFirst(this Zen<string> str, Zen<string> substr, Zen<string> replace)
+```
+
+**`Substring`**: Gets a substring of a string.
+```csharp
+Zen<string> Substring(this Zen<string> str, Zen<BigInteger> offset, Zen<BigInteger> length)
+```
+
+**`At`**: Gets a character at a given string index.
+```csharp
+Zen<string> At(this Zen<string> str, Zen<BigInteger> index)
+```
+
+**`Length`**: Gets the length of a string.
+```csharp
+Zen<BigInteger> Length(this Zen<string> str)
+```
+
+**`IndexOf`**: Gets the index of a substring, potentially starting from some offset.
+```csharp
+Zen<BigInteger> IndexOf(this Zen<string> str, Zen<string> sub)
+Zen<BigInteger> IndexOf(this Zen<string> str, Zen<string> sub, Zen<BigInteger> offset)
 ```
